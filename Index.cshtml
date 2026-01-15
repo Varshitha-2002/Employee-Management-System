@@ -1,0 +1,38 @@
+﻿
+
+
+@model IEnumerable<EmployeeForm.Models.Employee>
+@{
+    ViewBag.Title = "Index";
+}
+<h2>Index</h2>
+
+<p>@Html.ActionLink("Create New", "Create", null, new { @class = "btn btn-primary" })</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Salary</th>
+            <th>Options</th>
+            <th>Min/Max</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var e in Model)
+        {
+            <tr>
+                <td>@e.Name</td>
+                <td>@String.Format("{0:C}", e.Salary)</td>
+                <td>@string.Join(", ", e.Options.Select(o => o.OptionLabel))</td>
+                <td>@e.MinNumber / @e.MaxNumber</td>
+                <td style="white-space:nowrap">
+                    @Html.ActionLink("Details", "Details", new { id = e.Id }) |
+                    @Html.ActionLink("Edit", "Edit", new { id = e.Id }) |
+                    @Html.ActionLink("Delete", "Delete", new { id = e.Id })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

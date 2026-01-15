@@ -1,0 +1,181 @@
+﻿
+
+@model EmployeeForm.Models.Employee
+@{
+    ViewBag.Title = "Edit Employee";
+}
+
+<h2>Edit Employee</h2>
+
+@using (Html.BeginForm("Edit", "Employees", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="field-card">
+        <!-- Header -->
+        <div class="field-header">
+            Field:
+            <span class="actions">
+                <a href="javascript:void(0)">Copy</a>
+                <a href="javascript:void(0)">Remove</a>
+            </span>
+            <div style="clear:both"></div>
+        </div>
+
+        <!-- Body -->
+        <div class="field-body">
+
+            <!-- Row 1: Name | Position | Salary -->
+            <div class="row">
+                <div class="col-sm-4 section">
+                    <label class="label-sm">Name <span class="help-q">?</span></label>
+                    @Html.TextBoxFor(m => m.Name, new { @class = "form-control field-input", placeholder = "Enter Name" })
+                    @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-sm-4 section">
+                    <label class="label-sm">Position <span class="help-q">?</span></label>
+                    @* keep a textbox to match “Field Type” box location/size *@
+                    @Html.TextBox("Position", null, new { @class = "form-control field-input", placeholder = "Enter Position" })
+                </div>
+
+                <div class="col-sm-4 section">
+                    <label class="label-sm">Salary <span class="help-q">?</span></label>
+                    @Html.TextBoxFor(m => m.Salary, new { @class = "form-control field-input", type = "number", step = "0.01", placeholder = "Enter Salary" })
+                    @Html.ValidationMessageFor(m => m.Salary, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <!-- Row 2: Positions Options (Option | Price) -->
+            <div class="section">
+                <div class="row" style="margin-bottom:6px;">
+                    <div class="col-sm-7"><strong>Option</strong></div>
+                    <div class="col-sm-5"><strong>Price</strong></div>
+                </div>
+
+                <div id="optionsContainer">
+                    @if (Model.Options != null && Model.Options.Any())
+                    {
+                        foreach (var opt in Model.Options)
+                        {
+                            <div class="row" data-row>
+                                <div class="col-sm-7" style="margin-bottom:10px;">
+                                    <input name="OptionLabel" class="form-control field-input" value="@opt.OptionLabel" />
+                                </div>
+                                <div class="col-sm-4" style="margin-bottom:10px;">
+                                    <input name="OptionPrice" class="form-control field-input" type="number" step="0.01" value="@(opt.Price.HasValue ? opt.Price.ToString() : "")" />
+                                </div>
+                                <div class="col-sm-1" style="margin-bottom:10px;">
+                                    <a class="remove-link" href="javascript:void(0)" onclick="removeRow(this)">Remove</a>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <!-- if none exist, show two starter rows -->
+                        <div class="row" data-row>
+                            <div class="col-sm-7" style="margin-bottom:10px;">
+                                <input name="OptionLabel" class="form-control field-input" value="Option 1" />
+                            </div>
+                            <div class="col-sm-4" style="margin-bottom:10px;">
+                                <input name="OptionPrice" class="form-control field-input" type="number" step="0.01" />
+                            </div>
+                            <div class="col-sm-1" style="margin-bottom:10px;">
+                                <a class="remove-link" href="javascript:void(0)" onclick="removeRow(this)">Remove</a>
+                            </div>
+                        </div>
+                        <div class="row" data-row>
+                            <div class="col-sm-7" style="margin-bottom:10px;">
+                                <input name="OptionLabel" class="form-control field-input" value="Option 2" />
+                            </div>
+                            <div class="col-sm-4" style="margin-bottom:10px;">
+                                <input name="OptionPrice" class="form-control field-input" type="number" step="0.01" />
+                            </div>
+                            <div class="col-sm-1" style="margin-bottom:10px;">
+                                <a class="remove-link" href="javascript:void(0)" onclick="removeRow(this)">Remove</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <button type="button" class="add-option-btn" onclick="addRow()">Add Option</button>
+            </div>
+
+            <!-- Row 3: Min / Max -->
+            <div class="row">
+                <div class="col-sm-6 section">
+                    <label class="label-sm">Min Number <span class="help-q">?</span></label>
+                    @Html.TextBoxFor(m => m.MinNumber, new { @class = "form-control field-input", type = "number" })
+                </div>
+                <div class="col-sm-6 section">
+                    <label class="label-sm">Max Number <span class="help-q">?</span></label>
+                    @Html.TextBoxFor(m => m.MaxNumber, new { @class = "form-control field-input", type = "number" })
+                </div>
+            </div>
+
+            <!-- Row 4: Checkboxes -->
+            <div class="section checkbox-line">
+                <label class="checkbox-inline">
+                    @Html.CheckBoxFor(m => m.RequiredField) Required Field? <span class="help-q">?</span>
+                </label>
+                <label class="checkbox-inline">
+                    @Html.CheckBoxFor(m => m.FlatRate) Flat Rate? <span class="help-q">?</span>
+                </label>
+                <label class="checkbox-inline">
+                    @Html.CheckBoxFor(m => m.Percentage) Percentage? <span class="help-q">?</span>
+                </label>
+            </div>
+
+            <!-- Row 5: Image + Description -->
+            <div class="row">
+                <div class="col-sm-3 section">
+                    <label class="label-sm">Employee Image <span class="help-q">?</span></label>
+                    <input type="file" name="ImageFile" class="form-control field-input" />
+                    @if (!string.IsNullOrEmpty(Model.ImagePath))
+                    {
+                        <div style="margin-top:8px">
+                            <img src="@Url.Content(Model.ImagePath)" style="max-width:160px" />
+                        </div>
+                    }
+                </div>
+                <div class="col-sm-9 section">
+                    <label class="label-sm">Description <span class="help-q">?</span></label>
+                    @Html.TextAreaFor(m => m.Description, new { @class = "form-control field-input", rows = "5", placeholder = "Enter Description" })
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top:12px;">
+        <input type="submit" value="Save" class="btn btn-success" />
+        @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-default" })
+    </div>
+}
+
+@section Scripts{
+    <script>
+    function removeRow(a){
+        var row = a.closest('[data-row]');
+        if (row) row.remove();
+    }
+
+    function addRow(){
+        var html = '\
+<div class="row" data-row>\
+  <div class="col-sm-7" style="margin-bottom:10px;">\
+    <input name="OptionLabel" class="form-control field-input" placeholder="Option label" />\
+  </div>\
+  <div class="col-sm-4" style="margin-bottom:10px;">\
+    <input name="OptionPrice" class="form-control field-input" type="number" step="0.01" placeholder="0.00" />\
+  </div>\
+  <div class="col-sm-1" style="margin-bottom:10px;">\
+    <a class="remove-link" href="javascript:void(0)" onclick="removeRow(this)">Remove</a>\
+  </div>\
+</div>';
+        document.getElementById('optionsContainer').insertAdjacentHTML('beforeend', html);
+    }
+    </script>
+}

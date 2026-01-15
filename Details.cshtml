@@ -1,0 +1,30 @@
+﻿
+
+
+@model EmployeeForm.Models.Employee
+@{
+    ViewBag.Title = "Employee Details";
+}
+<h2>Employee Details</h2>
+
+<div class="panel panel-default">
+    <div class="panel-body">
+        <p><strong>Name:</strong> @Model.Name</p>
+        <p><strong>Salary:</strong> @String.Format("{0:C}", Model.Salary)</p>
+        <p><strong>Options:</strong> @string.Join(", ", Model.Options.Select(o => o.OptionLabel + (o.Price.HasValue ? " (" + o.Price.Value.ToString("C") + ")" : "")))</p>
+        <p><strong>Min/Max:</strong> @Model.MinNumber / @Model.MaxNumber</p>
+        <p><strong>Required:</strong> @Model.RequiredField</p>
+        <p><strong>Flat Rate:</strong> @Model.FlatRate</p>
+        <p><strong>Percentage:</strong> @Model.Percentage</p>
+        @if (!string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <p><strong>Image:</strong><br /><img src="@Url.Content(Model.ImagePath)" style="max-width:220px" /></p>
+        }
+        <p><strong>Description:</strong><br />@Model.Description</p>
+    </div>
+</div>
+
+<p>
+    @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-default" })
+    @Html.ActionLink("Edit", "Edit", new { id = Model.Id }, new { @class = "btn btn-primary" })
+</p>

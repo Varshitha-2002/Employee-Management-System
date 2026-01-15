@@ -1,0 +1,26 @@
+﻿
+
+@model EmployeeForm.Models.Employee
+@{
+    ViewBag.Title = "Delete Employee";
+}
+<h2>Delete Employee</h2>
+
+<div class="alert alert-warning">
+    Are you sure you want to delete <strong>@Model.Name</strong>?
+</div>
+
+<dl class="dl-horizontal">
+    <dt>Salary</dt>
+    <dd>@String.Format("{0:C}", Model.Salary)</dd>
+    <dt>Options</dt>
+    <dd>@string.Join(", ", Model.Options.Select(o => o.OptionLabel))</dd>
+</dl>
+
+@using (Html.BeginForm("Delete", "Employees", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    <button type="submit" class="btn btn-danger">Delete</button>
+    @Html.ActionLink("Cancel", "Index", null, new { @class = "btn btn-default" })
+}

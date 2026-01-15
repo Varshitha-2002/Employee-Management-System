@@ -1,0 +1,48 @@
+﻿/* Card + header */
+.field-card {
+    border: 1px solid #e5e5e5;
+    background: #fff;
+    border-radius: 4px
+}
+
+.field-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid #eee;
+    font-weight: 600
+}
+
+    .field-header .pull-right a {
+        font-weight: 400
+    }
+
+.remove-link {
+    color: #c9302c
+}
+
+.section {
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 14px
+}
+
+.label-sm {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    color: #6b6b6b;
+    margin-bottom: 6px
+}
+
+/* Option rows + Add button */
+.option-row {
+    margin-bottom: 8px
+}
+
+.add-option-btn {
+    border: 1px solid #d0d0d0;
+    background: #f7f7f7;
+    padding: 6px 12px;
+    border-radius: 4px
+}

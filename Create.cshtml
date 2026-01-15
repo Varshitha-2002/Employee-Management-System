@@ -1,0 +1,395 @@
+﻿@model EmployeeForm.Models.Employee
+@{
+    ViewBag.Title = "Create Employee";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .field-card {
+            border: 1px solid #e5e5e5;
+            background: #fff;
+            border-radius: 6px;
+        }
+
+        .field-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .field-body {
+            padding: 18px;
+        }
+
+        .section {
+            background: #fafafa;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .label-sm {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .form-control,
+        select.form-control {
+            height: 40px;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        textarea.form-control {
+            height: 110px;
+        }
+
+        .image-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #f1f1f1;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .image-preview img {
+                max-width: 100%;
+                max-height: 100%;
+                display: block;
+            }
+
+        .file-input {
+            margin-top: 8px;
+        }
+
+        .add-option-btn {
+            margin-top: 8px;
+        }
+
+        /* Label + Add button row */
+        .field-desc-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .field-desc-header .label-sm {
+            margin-bottom: 0;
+        }
+
+        .field-desc-header .btn-success.btn-xs {
+            padding: 4px 10px;
+            font-size: 11px;
+            border-radius: 999px;
+        }
+
+        .table > thead > tr > th,
+        .table > tbody > tr > td {
+            font-size: 14px;
+        }
+    </style>
+}
+
+<div ng-app="employeeApp" ng-controller="FormCtrl as vm">
+    <div class="field-card">
+        <div class="field-header">
+            <span>Field:</span>
+        </div>
+
+        <div class="field-body">
+            <!-- Row 1 -->
+            <div class="row">
+                <div class="col-sm-4 section">
+                    <label class="label-sm">Employee Name</label>
+                    <input class="form-control" ng-model="vm.employee.name" />
+                </div>
+                <div class="col-sm-4 section">
+                    <label class="label-sm">Position</label>
+                    <select class="form-control" ng-model="vm.employee.position">
+                        <option value="Intern">Intern</option>
+                        <option value="Manager">Manager</option>
+                        <option value="HR">HR</option>
+                    </select>
+                </div>
+                <div class="col-sm-4 section">
+                    <label class="label-sm">Salary</label>
+                    <input class="form-control" ng-model="vm.employee.salary" />
+                </div>
+            </div>
+
+            <!-- Options -->
+            <div class="row" style="margin-top:14px;">
+                <div class="col-sm-12 section">
+                    <div class="row">
+                        <div class="col-sm-6"><label class="label-sm">Option</label></div>
+                        <div class="col-sm-5"><label class="label-sm">Price</label></div>
+                    </div>
+
+                    <div ng-repeat="opt in vm.options track by $index" style="margin-bottom:8px;" class="row option-row">
+                        <div class="col-sm-6">
+                            <input class="form-control" ng-model="opt.name" placeholder="Option {{$index+1}}" />
+                        </div>
+                        <div class="col-sm-5">
+                            <input class="form-control" ng-model="opt.price" placeholder="Price" />
+                        </div>
+                        <div class="col-sm-1 text-right" style="line-height:40px;">
+                            <a href="" ng-click="vm.removeOption($index)">Remove</a>
+                        </div>
+                    </div>
+
+                    <button class="add-option-btn btn btn-default" ng-click="vm.addOption()">Add Option</button>
+                </div>
+            </div>
+
+            <!-- Min/Max -->
+            <div class="row" style="margin-top:14px;">
+                <div class="col-sm-6 section">
+                    <label class="label-sm">Min Number</label>
+                    <input type="number" class="form-control" ng-model="vm.employee.min" />
+                </div>
+                <div class="col-sm-6 section">
+                    <label class="label-sm">Max Number</label>
+                    <input type="number" class="form-control" ng-model="vm.employee.max" />
+                </div>
+            </div>
+
+            <!-- Checkboxes -->
+            <div class="row" style="margin-top:14px;">
+                <div class="col-sm-12 section">
+                    <label class="checkbox-inline">
+                        <input type="checkbox" ng-model="vm.employee.required" /> Required Field?
+                    </label>
+                    <label class="checkbox-inline" style="margin-left:18px;">
+                        <input type="checkbox" ng-model="vm.employee.flatRate" /> Flat Rate?
+                    </label>
+                    <label class="checkbox-inline" style="margin-left:18px;">
+                        <input type="checkbox" ng-model="vm.employee.percentage" /> Percentage?
+                    </label>
+                </div>
+            </div>
+
+            <!-- Row: Image (left) + Description (right) -->
+            <div class="row" style="margin-top:14px;">
+                <div class="col-sm-3 section" style="text-align:center;">
+                    <label class="label-sm">Field Image</label>
+
+                    <div class="image-preview" ng-if="vm.imagePreview">
+                        <img ng-src="{{vm.imagePreview}}" alt="preview" />
+                    </div>
+                    <div class="image-preview" ng-if="!vm.imagePreview">
+                        <span style="color:#999; font-size:12px;">No Image</span>
+                    </div>
+
+                    <div class="file-input">
+                        <input type="file" accept="image/*" id="fileInput"
+                               onchange="angular.element(this).scope().vm.onFileChange(this.files)" />
+                    </div>
+
+                    <div style="margin-top:8px; font-size:12px; color:#666;" ng-if="vm.employee.imageName">
+                        {{vm.employee.imageName}}
+                    </div>
+                </div>
+
+                <div class="col-sm-9 section">
+                    <div class="field-desc-header">
+                        <span class="label-sm">Field Description</span>
+                        <!-- Add button  on right side -->
+                        <button type="button" class="btn btn-success btn-xs">Add</button>
+                    </div>
+                    <textarea class="form-control" rows="6" ng-model="vm.employee.description"></textarea>
+                </div>
+            </div>
+
+            <!-- Buttons: Save, Load Grid -->
+            <div class="row" style="margin-top:12px;">
+                <div class="col-sm-12">
+                    <button class="btn btn-primary" ng-click="vm.save()">Save</button>
+                    <button class="btn btn-default" ng-click="vm.loadEmployees()">Load Grid</button>
+                </div>
+            </div>
+
+            <!-- Grid -->
+            <div class="row" style="margin-top:18px;"
+                 ng-if="vm.allEmployees.length"
+                 ng-hide="!vm.showGrid">
+                <div class="col-sm-12">
+                    <h4>Employees</h4>
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Position</th>
+                                <th>Salary</th>
+                                <th>Description</th>
+                                <th>Options</th>
+                                <th>Image</th>
+                                <th style="width:120px; text-align:center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="e in vm.allEmployees">
+                                <td>{{e.Name}}</td>
+                                <td>{{e.Position}}</td>
+                                <td>{{e.Salary}}</td>
+                                <td>{{e.Description}}</td>
+                                <td>
+                                    <span ng-repeat="o in e.Options">
+                                        {{o.OptionLabel}} : {{o.Price}}<span ng-if="!$last">, </span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <img ng-if="e.ImagePath" ng-src="{{e.ImagePath}}" style="height:40px;width:40px;border-radius:4px" />
+                                    <span ng-if="!e.ImagePath">-</span>
+                                </td>
+                                <td style="text-align:center;">
+                                    <button type="button" class="btn btn-primary btn-xs">Edit</button>
+                                    <button type="button"
+                                            class="btn btn-danger btn-xs"
+                                            ng-click="vm.confirmDelete(e)">
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            'use strict';
+
+            angular.module('employeeApp', [])
+                .controller('FormCtrl', function ($log, $http, $scope) {
+                    var vm = this;
+
+                    vm.showGrid = false;
+
+                    vm.employee = {
+                        name: '',
+                        position: 'Intern',
+                        salary: '',
+                        min: null,
+                        max: null,
+                        required: false,
+                        flatRate: false,
+                        percentage: false,
+                        description: '',
+                        imageData: null,
+                        imageName: null
+                    };
+                    vm.options = [{ name: 'Option 1', price: '' }];
+                    vm.allEmployees = [];
+                    vm.imagePreview = null;
+
+                    vm.addOption = function () {
+                        vm.options.push({ name: 'Option ' + (vm.options.length + 1), price: '' });
+                    };
+
+                    vm.removeOption = function (index) {
+                        vm.options.splice(index, 1);
+                    };
+
+                    vm.onFileChange = function (files) {
+                        if (!files || !files.length) {
+                            $scope.$apply(function () {
+                                vm.imagePreview = null;
+                                vm.employee.imageData = null;
+                                vm.employee.imageName = null;
+                            });
+                            return;
+                        }
+
+                        var file = files[0];
+                        var reader = new FileReader();
+                        reader.onload = function (e) {
+                            $scope.$apply(function () {
+                                vm.imagePreview = e.target.result;
+                                vm.employee.imageData = e.target.result;
+                                vm.employee.imageName = file.name;
+                            });
+                        };
+                        reader.readAsDataURL(file);
+                    };
+
+                    vm.save = function () {
+                        var payload = {
+                            employee: {
+                                name: vm.employee.name,
+                                position: vm.employee.position,
+                                salary: vm.employee.salary,
+                                min: vm.employee.min,
+                                max: vm.employee.max,
+                                required: vm.employee.required,
+                                flatRate: vm.employee.flatRate,
+                                percentage: vm.employee.percentage,
+                                description: vm.employee.description,
+                                imagePath: null,
+                                imageData: vm.employee.imageData,
+                                imageName: vm.employee.imageName
+                            },
+                            options: vm.options.map(function (o) {
+                                return { name: o.name, price: o.price };
+                            })
+                        };
+
+                        $http.post('/api/employeesapi', payload)
+                            .then(function (res) {
+                                alert('Saved successfully (id: ' + res.data.id + ')');
+                                vm.employee = {
+                                    name: '',
+                                    position: 'Intern',
+                                    salary: '',
+                                    min: null,
+                                    max: null,
+                                    required: false,
+                                    flatRate: false,
+                                    percentage: false,
+                                    description: '',
+                                    imageData: null,
+                                    imageName: null
+                                };
+                                vm.options = [{ name: 'Option 1', price: '' }];
+                                vm.imagePreview = null;
+                                vm.loadEmployees();
+                            })
+                            .catch(function () {
+                                alert('Error saving. See console.');
+                            });
+                    };
+
+                    vm.loadEmployees = function () {
+                        $http.get('/api/employeesapi')
+                            .then(function (res) {
+                                vm.allEmployees = res.data || [];
+                                vm.showGrid = true;
+                            })
+                            .catch(function () {
+                                alert('Error loading employees');
+                            });
+                    };
+
+                    vm.confirmDelete = function (employee) {
+                        if (confirm('Are you sure you want to delete this employee?')) {
+                            alert('Delete confirmed for ' + (employee.Name || 'this employee') + '.');
+                        }
+                    };
+                });
+        })();
+    </script>
+}
